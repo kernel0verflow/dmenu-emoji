@@ -1,11 +1,22 @@
+USER_EMOJIS=user_emoji.txt
+ifeq ("$(wildcard $(USER_EMOJIS))","")
+USER_EMOJIS=
+endif
+
 default: dmenu-emoji.sh
 
 dmenu-emoji.sh: script.sh emoji.txt
-	@cat script.sh emoji.txt > $@
+	@echo "#!/bin/sh" > $@
+	@echo "print_emojis() {" >> $@
+	@echo "cat << EOF" >> $@
+	@cat emoji.txt >> $@
+	@echo "EOF" >> $@
+	@echo "}" >> $@
+	@cat script.sh >> $@
 	@chmod +x $@
 	@du -sh $@
 
-emoji.txt: emoji.json parse.sh
+emoji.txt: emoji.json parse.sh  ${USER_EMOJIS}
 	@sh parse.sh < emoji.json > $@
 
 emoji.json:
